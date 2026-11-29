@@ -659,8 +659,11 @@ class EnhancedEPUBReader:
                 logger.debug("No cover image found in EPUB")
                 return None
 
-            # Get cover data
-            cover_data = cover_item.get_content()
+            # Get cover data. ebooklib's get_content() is typed `str | bytes`
+            # because API users may assign strings, but cover images are
+            # always binary — narrow to bytes before downstream binary use.
+            raw = cover_item.get_content()
+            cover_data = raw if isinstance(raw, bytes) else raw.encode("utf-8")
 
             # Determine output path
             if output_dir is None:
