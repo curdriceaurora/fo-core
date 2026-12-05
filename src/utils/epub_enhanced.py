@@ -16,7 +16,7 @@ import re
 import warnings
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 try:
     import ebooklib
@@ -660,12 +660,10 @@ class EnhancedEPUBReader:
                 return None
 
             # Get cover data. ebooklib types this as str | bytes, but cover
-            # images are always binary payloads — narrow explicitly so the
-            # downstream BytesIO / binary write below type-check cleanly.
-            raw_cover = cover_item.get_content()
-            cover_data: bytes = (
-                raw_cover if isinstance(raw_cover, bytes) else raw_cover.encode("latin-1")
-            )
+            # images are always binary payloads — cast lets the downstream
+            # BytesIO + binary write type-check cleanly without inventing an
+            # unreachable str branch that would hurt diff coverage.
+            cover_data = cast(bytes, cover_item.get_content())
 
             # Determine output path
             if output_dir is None:
