@@ -42,7 +42,8 @@ def _parse_epub(source: object, max_chars: int, label: str) -> str:
 
     for item in book.get_items():
         if item.get_type() == ebooklib.ITEM_DOCUMENT:
-            content = item.get_content().decode("utf-8", errors="ignore")
+            raw = item.get_content()
+            content = raw.decode("utf-8", errors="ignore") if isinstance(raw, bytes) else raw
             # Basic HTML stripping (simple approach)
             content = re.sub(r"<[^>]+>", " ", content)
             content = re.sub(r"\s+", " ", content).strip()
